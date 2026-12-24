@@ -176,7 +176,7 @@ Il gioco non dice solo "sbagliato". Confronta la risposta con quelle che darebbe
 | 5.4 | dimentica rete e broadcast | due indirizzi non si usano |
 | 5.7 | OR al posto di XOR | 1 e 1 danno 0 |
 
-In tutto i messaggi mirati sono circa centocinquanta. Ogni errore finisce anche nel registro, con il suo nome.
+In tutto i messaggi mirati sono 178. Ogni errore finisce anche nel registro, con il suo nome.
 
 ---
 
@@ -254,12 +254,12 @@ Ogni livello è un oggetto con le stesse voci: testo, controllo della risposta, 
 | Triangoli | meno di 300 mila | 75-200 mila |
 | Luci in tempo reale | 1 | 1, solo sui pezzi mobili e solo di giorno |
 | Texture | compresse | KTX2 → ASTC |
-| Primo avvio | meno di 30 MB | circa 15 MB. Ogni altro mondo si scarica quando ci entri, da 19 a 45 MB |
+| Primo avvio | meno di 30 MB | circa 17 MB. Ogni altro mondo si scarica quando ci entri, da 16 a 34 MB |
 
 Foveazione attiva, risoluzione del visore 1,2×, `BatchedMesh` per i pezzi mobili, nessuna ombra dinamica. Su PC il gioco scende di qualità da solo se il computer non ce la fa.
 
 ### 4.5 Che cosa vuol dire "8K" qui
-- I cieli sono panorami larghi **8192 pixel**.
+- I panorami dei sei mondi sono larghi **8192 pixel**. Quello dell'Hub è a 4096, perché si vede solo attraverso la cupola.
 - Su PC il tasto **Foto 8K** salva un'immagine vera di **7680 × 4320**.
 - Il Quest 3 ha 2064 × 2208 pixel per occhio: nel visore l'immagine non può essere 8K, con nessun gioco. Il panorama 8K serve proprio a riempire quei pixel, perché di un giro completo se ne vede solo un pezzo alla volta.
 

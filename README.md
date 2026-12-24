@@ -9,7 +9,7 @@ Funziona su Meta Quest 3 e 3S (dal browser del visore), PC, LIM, telefono e tabl
 ![Il Core di Silicio](media/copertina.jpg)
 
 ## Che cosa c'è dentro
-- **Sette mondi** con luce calcolata, texture fotografiche e cieli a 8K
+- **Sette mondi** con luce calcolata, texture fotografiche e panorami fino a 8K
 - **24 macchine**, tre livelli ciascuna: potenze di 2, esadecimale, frazioni, endian, complemento a 2, overflow, IEEE 754, somme, prestiti, Booth, divisione, porte logiche, maschere, shift, ASCII e UTF-8, bitmap, RLE, RGB, PCM, CIDR, CRC, Hamming, XOR, macchine a stati, linguaggio macchina
 - **Sandbox** con calcolatrice a 16 bit, ALU, oscilloscopio logico, generatore di sottoreti e un canestro binario
 - Aiuti a tre gradini, errori tipici riconosciuti, 24 storie vere di bug

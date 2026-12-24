@@ -5,7 +5,7 @@ BITFALL si apre da un link, senza installare niente: https://layer8panic.github.
 Funziona su Meta Quest 3 e 3S (dal browser del visore), su PC, sulla LIM, su telefono e tablet. Va bene anche con un visore solo per tutta la classe.
 
 ## Prima della lezione
-1. Prova il link **dalla rete della scuola**. Se la rete è lenta apri il gioco una volta e premi **Impostazioni → Scarica per giocare senza internet** (circa 120 MB): da lì in poi parte anche scollegato. Va fatto su ogni dispositivo.
+1. Prova il link **dalla rete della scuola**. Se la rete è lenta apri il gioco una volta e premi **Impostazioni → Scarica per giocare senza internet** (circa 155 MB): da lì in poi parte anche scollegato. Va fatto su ogni dispositivo.
 2. Sul Quest apri il **browser**, scrivi il link, poi **Entra in VR**. La prima volta il visore chiede il permesso: accettalo.
 3. Se vuoi che tutti abbiano gli stessi numeri, prepara il link dal registro (più sotto).
 

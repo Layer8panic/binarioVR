@@ -13,6 +13,14 @@ S = {
  'labirinto':  ('qwantani_night_puresky_8k',       150, .46,  (.62, .82, 1.35), 1.2, 1, 1),
  'sandbox':    ('citrus_orchard_road_puresky_8k',   28, 3.7,  (1.03, .99, 1.02), 1.25, 1, 0),
 }
+def pulisci(a):                               # cielo notturno: via la grana del sensore, restano le stelle (e il file pesa la meta')
+    out = np.empty_like(a); H = a.shape[0]
+    for y in range(0, H, 384):
+        y0, y1 = max(0, y - 48), min(H, y + 432); f = a[y0:y1].astype(np.float32); f = np.concatenate([f[:, -48:], f, f[:, :48]], 1)
+        b = .35 * cv2.GaussianBlur(f, (0, 0), 3.0) + .65 * cv2.GaussianBlur(f, (0, 0), 1.6); d = f - b; m = d.max(2); sg = cv2.GaussianBlur(np.minimum(np.abs(d).max(2), 60) ** 2, (0, 0), 9) ** .5
+        lo, hi = np.maximum(8, 1.15 * sg), np.maximum(20, 2.3 * sg); k = np.clip((m - lo) / (hi - lo), 0, 1); k = k * k * (3 - 2 * k); k = cv2.max(k, cv2.GaussianBlur(k, (0, 0), .7))[..., None]; r = (b + d * k * 1.18)[y - y0:, 48:-48][:384]
+        out[y:y + r.shape[0]] = np.clip(r + .5, 0, 255).astype(np.uint8)
+    return out
 info = {}
 for w, (f, az, E, wb, sat, bgk, loc) in S.items():
     if ONLY and w not in ONLY: continue
@@ -32,6 +40,7 @@ for w, (f, az, E, wb, sat, bgk, loc) in S.items():
     cv2.imwrite(f'{WORK}/{w}.hdr', (lo * (1 - mm) + lo * mm / bgk)[..., ::-1].astype(np.float32))
     o = np.empty((h, W, 3), np.uint8); r = np.random.default_rng(1)
     for y in range(0, h, 512): o[y:y + 512] = np.clip(oetf(agx(a[y:y + 512])) * 255 + r.random((min(512, h - y), W, 1), np.float32), 0, 255).astype(np.uint8)
+    if loc: o[:2304] = pulisci(o[:2304])
     cv2.imwrite(f'{WORK}/{w}_8k.png', o[:2304][::-1, :, ::-1]   # sotto -11 gradi il cielo e' sempre coperto dalla scena
         , [cv2.IMWRITE_PNG_COMPRESSION, 1]); cv2.imwrite(f'{WORK}/{w}.jpg', cv2.resize(o, (1600, 800), interpolation=cv2.INTER_AREA)[..., ::-1]); del a
     print(w, 'E', round(Eh, 4), 'guadagno', round(g, 4), info[w], flush=True)

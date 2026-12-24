@@ -24,7 +24,7 @@ self.addEventListener('fetch', e => {
 // "scarica tutto": quattro file per volta, dicendo alla pagina a che punto siamo
 async function all(tell) {
   const m = await manifest(true); if (!m) throw new Error('elenco non disponibile'); const c = await caches.open(CACHE), L = Object.entries(m.files), good = new Set(L.map(([p, h]) => key(p, h))); for (const k of await c.keys()) if (k.url.includes('?h=') && !good.has(k.url)) await c.delete(k);
-  for (const p of ['', 'index.html', 'docente.html']) { const r = await fetch(BASE + p, { cache: 'no-cache' }); if (r.ok) await c.put(BASE + p, r); } let done = 0, bad = 0, i = 0;
+  for (const p of ['', 'index.html', 'docente.html', 'docs/GUIDA_DOCENTE.html', 'docs/GDD.html']) { const r = await fetch(BASE + p, { cache: 'no-cache' }); if (r.ok) await c.put(BASE + p, r); } let done = 0, bad = 0, i = 0;
   const one = async () => { while (i < L.length) { const [p, h] = L[i++]; if (!await c.match(key(p, h))) { let ok = false; for (let k = 0; k < 2 && !ok; k++) try { ok = (await keep(p, h, k ? `${BASE}${p}?r=${Date.now()}` : null))[1]; } catch { /* si riprova */ } if (!ok) bad++; } tell({ fatto: Math.min(++done, L.length - 1), tot: L.length }); } }; await Promise.all([one(), one(), one(), one()]);
   if (bad) throw new Error(bad + ' file mancanti'); return { fatto: L.length, tot: L.length };
 }
