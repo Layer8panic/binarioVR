@@ -21,6 +21,7 @@ h1,h2,h3{font-family:Titoli,sans-serif;line-height:1.1;margin:0}
 #inizio p{max-width:34em;margin:0 0 1.3em;font-size:clamp(1rem,1.35vw,1.15rem);color:#cfe0ea;text-wrap:pretty}
 .riga{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 #inizio .riga button{font-size:1.06rem;padding:.8em 1.35em}
+#inizio ol{max-width:34em;margin:0 0 1.4em;padding-left:1.3em;color:#cfe0ea;line-height:1.5}#inizio li{margin:.45em 0}a.b{display:inline-block;color:inherit;text-decoration:none;border:1px solid var(--bordo);background:rgba(255,255,255,.07);border-radius:10px;padding:.8em 1.35em;min-height:44px;box-sizing:border-box}a.b:hover{background:rgba(255,255,255,.15)}
 #inizio .nota{margin:1.1em 0 0;font-size:.9rem;color:var(--dim);max-width:46em}
 .campo{display:inline-flex;gap:8px;align-items:center;font-size:.95rem;color:var(--dim)}
 input[type=text]{background:rgba(255,255,255,.08);border:1px solid var(--bordo);border-radius:10px;padding:.6em .8em;min-height:44px;min-width:0}

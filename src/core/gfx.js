@@ -17,7 +17,7 @@ vec3 CustomToneMapping( vec3 color ) {
 export const BASE = new URL(globalThis.BITFALL_BASE || './', location.href).href, url = p => BASE + p;
 export const Q = { tier: 'alta', skyDrop: 0, texDrop: 0, aniso: 8 };
 let ktx, gl, pmrem; export const texCache = new Map();
-export const prog = { done: 0, tot: 0, cb: null }; const tick = p => p.finally(() => { prog.done++; prog.cb?.(prog.done / Math.max(1, prog.tot)); });
+export const prog = { done: 0, tot: 0, cb: null }; const tick = p => p.finally(() => { prog.done++; prog.cb?.(Math.min(.99, prog.done / Math.max(1, prog.tot))); });
 export function initGfx(renderer) {
   gl = renderer; ktx = new KTX2Loader().setTranscoderPath(url('app/basis/')).setWorkerLimit(Q.tier === 'visore' ? 2 : 3).detectSupport(renderer); pmrem = new THREE.PMREMGenerator(renderer);
   renderer.toneMapping = THREE.CustomToneMapping; renderer.toneMappingExposure = 1; renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -26,7 +26,7 @@ function dropMips(t, n) { while (n-- > 0 && t.mipmaps?.length > 1 && t.mipmaps[1
 export function tex(path, { srgb = false, wrap = true, drop = Q.texDrop, aniso = Q.aniso, raw = false } = {}) {
   if (texCache.has(path)) return texCache.get(path);
   prog.tot++; const p = tick(ktx.loadAsync(url(path)).then(t => { dropMips(t, drop); t.wrapS = t.wrapT = wrap ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.colorSpace = raw ? THREE.NoColorSpace : srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = Math.min(aniso, gl.capabilities.getMaxAnisotropy()); t.needsUpdate = true; t.name = path; return t; }));
-  texCache.set(path, p); return p;
+  texCache.set(path, p); p.catch(() => texCache.delete(path)); return p;                  // se la rete cade, al prossimo tentativo si riscarica
 }
 export async function unzip(path) { prog.tot++; return tick(fetch(url(path)).then(r => { if (!r.ok) throw new Error(path + ' ' + r.status); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); })); }
 
