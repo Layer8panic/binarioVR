@@ -15,6 +15,8 @@ Funziona su Meta Quest 3 e 3S (dal browser del visore), PC, LIM, telefono e tabl
 - Aiuti a tre gradini, errori tipici riconosciuti, 24 storie vere di bug
 - **[Registro del docente](https://layer8panic.github.io/binarioVR/docente.html)**: raccoglie i risultati con un QR e prepara prove con numeri uguali per tutti
 
+![Dune, Forgia, Officina, Labirinto, Città e Sandbox](media/mondi.jpg)
+
 ## Documenti
 - [Guida per il docente](docs/GUIDA_DOCENTE.md)
 - [Documento di progetto completo](docs/GDD.md)
