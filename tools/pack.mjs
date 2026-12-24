@@ -1,0 +1,28 @@
+// Impacchetta un mondo cotto in Blender: node tools/pack.mjs CARTELLA_OUT mondo [...]
+// geo.json+geo.bin -> assets/w/mondo.bin (meshopt + gzip), lm.png -> mondo_lm.ktx2, env.npy -> mondo_env.bin (RGBE + gzip), mappe degli oggetti -> assets/tex/p_*.ktx2
+import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync, unlinkSync } from 'node:fs'; import { gzipSync } from 'node:zlib'; import { execFileSync } from 'node:child_process'; import path from 'node:path'; import { createRequire } from 'node:module';
+const rq = createRequire((process.env.NODE_PATH || path.resolve('node_modules')) + '/x.js'); const { MeshoptEncoder: E } = await import(rq.resolve('meshoptimizer')); await E.ready;
+const [src, ...ws] = process.argv.slice(2), root = path.resolve(import.meta.dirname, '..'), TEXP = (process.env.LAVORO || root + '/lavoro') + '/texp/'; mkdirSync(root + '/assets/w', { recursive: true });
+const ktx = (inp, out, a) => execFileSync('toktx', ['--t2', '--genmipmap', '--threads', '2', ...a, out, inp]);
+const mb = f => (statSync(f).size / 1e6).toFixed(2) + 'MB';
+for (const w of ws) {
+  const d = `${src}/${w}/`, g = JSON.parse(readFileSync(d + 'geo.json')), raw = readFileSync(d + 'geo.bin'), chunks = []; let at = 0, tris = 0;
+  const put = u8 => { const o = [at, u8.length]; chunks.push(u8); at += u8.length; return o; };
+  for (const m of g.mats) {
+    const f = (off, n) => new Float32Array(raw.buffer.slice(raw.byteOffset + off, raw.byteOffset + off + n * 4)); let o = m.at; const nv = m.nv, P = f(o, nv * 3); o += nv * 12; const N = f(o, nv * 3); o += nv * 12; const U = f(o, nv * 2); o += nv * 8; const L = f(o, nv * 2); o += nv * 8; const C = f(o, nv * 3); o += nv * 12;
+    const I = new Uint32Array(raw.buffer.slice(raw.byteOffset + o, raw.byteOffset + o + m.ni * 4)); const [rm, un] = E.reorderMesh(I, true, true);
+    const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < nv * 3; i++) { lo[i % 3] = Math.min(lo[i % 3], P[i]); hi[i % 3] = Math.max(hi[i % 3], P[i]); }
+    const sz = lo.map((l, k) => Math.max(1e-6, hi[k] - l)), p = new Uint16Array(un * 4), n = new Int8Array(un * 4), u = new Int32Array(un * 2), l = new Uint16Array(un * 2), c = new Uint8Array(un * 4);
+    for (let i = 0; i < nv; i++) { const j = rm[i]; if (j === 0xffffffff) continue; for (let k = 0; k < 3; k++) { p[j * 4 + k] = Math.round((P[i * 3 + k] - lo[k]) / sz[k] * 65535); n[j * 4 + k] = Math.round(N[i * 3 + k] * 127); c[j * 4 + k] = Math.round(Math.min(1, C[i * 3 + k]) * 255); } u[j * 2] = Math.round(U[i * 2] * 8192); u[j * 2 + 1] = Math.round(U[i * 2 + 1] * 8192); l[j * 2] = Math.round(Math.min(1, Math.max(0, L[i * 2])) * 65535); l[j * 2 + 1] = Math.round(Math.min(1, Math.max(0, L[i * 2 + 1])) * 65535); }
+    const vb = (a, s) => put(E.encodeVertexBuffer(new Uint8Array(a.buffer), un, s)); m.nv = un; m.lo = lo; m.sz = sz; m.p = vb(p, 8); m.n = vb(n, 4); m.u = vb(u, 8); if (m.lit === 'lm') m.l = vb(l, 4); if (m.lit === 'v') m.c = vb(c, 4); m.i = put(E.encodeIndexBuffer(new Uint8Array(I.buffer), m.ni, 4)); delete m.at; tris += m.ni / 3;
+    if (m.prop) { for (const [k, a] of [['c', ['--assign_oetf', 'srgb', '--assign_primaries', 'bt709', '--encode', 'etc1s', '--clevel', '2', '--qlevel', '200']], ['n', ['--assign_oetf', 'linear', '--assign_primaries', 'none', '--encode', 'uastc', '--uastc_quality', '1', '--uastc_rdo_l', '2', '--zcmp', '19', '--resize', '512x512']], ['a', ['--assign_oetf', 'linear', '--assign_primaries', 'none', '--encode', 'etc1s', '--clevel', '2', '--qlevel', '128', '--resize', '512x512']]]) { const out = `${root}/assets/tex/${m.prop}_${k}.ktx2`; if (existsSync(out)) continue; const j = `${TEXP}${m.prop}_${k}.jpg`, t = `/tmp/_${m.prop}_${k}.png`; execFileSync('convert', [j, '-flip', '-define', 'png:compression-level=1', 'PNG24:' + t]); ktx(t, out, a); unlinkSync(t); } }
+  }
+  const head = Buffer.from(JSON.stringify(g)), h = Buffer.alloc(8); h.writeUInt32LE(0x31574242, 0); h.writeUInt32LE(head.length, 4); const out = `${root}/assets/w/${w}.bin`; writeFileSync(out, gzipSync(Buffer.concat([h, head, ...chunks]), { level: 9 }));
+  if (existsSync(d + 'lm.png')) { const t = `/tmp/_${w}_lm.png`; execFileSync('convert', [d + 'lm.png', '-flip', '-define', 'png:compression-level=1', 'PNG24:' + t]); ktx(t, `${root}/assets/w/${w}_lm.ktx2`, ['--assign_oetf', 'srgb', '--assign_primaries', 'bt709', '--encode', 'uastc', '--uastc_quality', '1', '--uastc_rdo_l', '2', '--uastc_rdo_d', '16384', '--zcmp', '19']); unlinkSync(t); }
+  if (existsSync(d + 'env.npy')) { // float16 [h][w][3] -> RGBE
+    const b = readFileSync(d + 'env.npy'), hl = b.readUInt16LE(8), hd = b.subarray(10, 10 + hl).toString(), [H, W] = hd.match(/\((\d+), (\d+), 3\)/).slice(1).map(Number), f = new Uint16Array(b.buffer.slice(b.byteOffset + 10 + hl)), q = new Uint8Array(W * H * 4); const h2 = x => { const s = x >> 15, e = x >> 10 & 31, m = x & 1023; return (s ? -1 : 1) * (e ? (1 + m / 1024) * 2 ** (e - 15) : m / 1024 * 2 ** -14); };
+    for (let i = 0; i < W * H; i++) { const c = [0, 1, 2].map(k => Math.min(g.envMax || 60, Math.max(0, h2(f[i * 3 + k]) || 0))), mx = Math.max(...c); if (mx > 1e-9) { const e = Math.ceil(Math.log2(mx) + 1e-9), s = 256 / 2 ** e; for (let k = 0; k < 3; k++) q[i * 4 + k] = Math.min(255, c[k] * s); q[i * 4 + 3] = e + 128; } }
+    const hb = Buffer.alloc(4); hb.writeUInt16LE(W, 0); hb.writeUInt16LE(H, 2); writeFileSync(`${root}/assets/w/${w}_env.bin`, gzipSync(Buffer.concat([hb, q]), { level: 9 }));
+  }
+  console.log(w, 'tri', tris, 'gruppi', g.mats.length, 'geo', mb(out), 'luce', existsSync(`${root}/assets/w/${w}_lm.ktx2`) ? mb(`${root}/assets/w/${w}_lm.ktx2`) : '-', 'riflessi', mb(`${root}/assets/w/${w}_env.bin`));
+}

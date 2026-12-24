@@ -1,0 +1,6 @@
+node_modules
+_t/
+app/app.dev.js
+*.pyc
+__pycache__/
+lavoro/

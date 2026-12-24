@@ -1,0 +1,7 @@
+import { App } from './core/app.js'; import { Ui, IDS, ORDINE } from './ui.js'; import { st, T } from './core/stato.js'; import { VOCI } from './core/postazione.js'; import { url } from './core/gfx.js';
+import core from './worlds/w0_core.js'; import dune from './worlds/w1_dune.js'; import forgia from './worlds/w2_forgia.js'; import officina from './worlds/w3_officina.js'; import labirinto from './worlds/w4_labirinto.js'; import citta from './worlds/w5_citta.js'; import sandbox from './worlds/w6_sandbox.js';
+const mondi = { core, dune, forgia, officina, labirinto, citta, sandbox };
+const app = new App(document.getElementById('c'), mondi), par = app.par; const ui = new Ui(app, mondi); globalThis.BIT = { app, st, mondi, VOCI };
+app.key = e => { if (e.code === 'KeyM') { ui.cardOn = !ui.cardOn; ui.vedi(); } if (e.code === 'Escape') ui.chiudi(); if (e.code === 'Enter' && !ui.aperto) app.m?.attiva()?.bOk.onchange?.(); if (e.code === 'KeyH') app.m?.attiva()?.aiuto(); };
+(async () => { try { await app.init(); const s = par.get('s'), w = par.get('w') || (s ? (s[0] === '6' ? 'sandbox' : s[0] === '0' ? 'core' : ORDINE[+s[0] - 1]) : 'core'); await app.vai(mondi[w] ? w : 'core', s, +par.get('l') || 0); if (par.get('test')) ui.dentro = true; ui.vedi(); globalThis.BIT.pronto = true; } catch (e) { console.error(e); ui.errore(e); } })();
+if ('serviceWorker' in navigator && !par.get('test') && (location.protocol === 'https:' || location.hostname === '127.0.0.1')) navigator.serviceWorker.register(url('sw.js')).catch(() => { });

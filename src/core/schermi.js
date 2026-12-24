@@ -1,0 +1,42 @@
+// Schermi delle macchine: canvas nitidi con testo ricco. Markup: *evidenza*  `monospazio`  _{pedice}  ^{apice}  \n
+import * as THREE from 'three'; import { shared } from './gfx.js'; import { st, T } from './stato.js';
+export const FONT = { t: 'Testo, Simboli, sans-serif', m: 'Mono, Simboli, monospace', h: 'Titoli, Simboli, sans-serif' };
+export async function fonts(base) { const F = [['Testo', 'testo', '200 800'], ['Mono', 'mono', '200 800'], ['Titoli', 'titoli', '200 800'], ['Simboli', 'simboli0', '400', 'U+2264,U+2265,U+2260,U+2190-2194,U+221E,U+2295,U+2227,U+2228,U+AC,U+25A0,U+25CF,U+25CB,U+25B2,U+25BC,U+25C0,U+25B6,U+2713,U+2605,U+2606,U+27F2,U+27F3'], ['Simboli', 'simboli1', '400', 'U+2717'], ['Simboli', 'simboli2', '700', 'U+B9,U+B2,U+B3']]; await Promise.all(F.map(async ([n, f, w, u]) => { try { const x = new FontFace(n, `url(${base}assets/font/${f}.woff2)`, { weight: w, unicodeRange: u }); document.fonts.add(await x.load()); } catch (e) { console.warn('font', f, e.message); } })); }
+const tok = s => { const out = []; let b = false, m = false, i = 0, buf = ''; const fl = () => { if (buf) out.push({ s: buf, b, m }); buf = ''; }; while (i < s.length) { const c = s[i]; if (c === '*') { fl(); b = !b; i++; } else if (c === '`') { fl(); m = !m; i++; } else if ((c === '_' || c === '^') && s[i + 1] === '{') { fl(); const e = s.indexOf('}', i); out.push({ s: s.slice(i + 2, e), b, m, v: c === '_' ? .28 : -.42 }); i = e + 1; } else if (c === '\n') { fl(); out.push({ nl: true }); i++; } else { buf += c; i++; } } fl(); return out; };
+export const html = s => tok(s).map(t => { if (t.nl) return '<br>'; let h = t.s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); if (t.v) h = t.v > 0 ? `<sub>${h}</sub>` : `<sup>${h}</sup>`; if (t.m) h = `<code>${h}</code>`; if (t.b) h = `<b>${h}</b>`; return h; }).join('');
+export class Schermo {
+  constructor(w, h, ppm, parent, tema) {
+    this.w = Math.round(w * ppm); this.h = Math.round(h * ppm); this.c = Object.assign(document.createElement('canvas'), { width: this.w, height: this.h }); this.x = this.c.getContext('2d'); this.tema = tema; this.x.textBaseline = 'alphabetic';
+    this.t = new THREE.CanvasTexture(this.c); this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 8; this.t.generateMipmaps = true; this.t.minFilter = THREE.LinearMipmapLinearFilter;
+    const m = new THREE.MeshBasicMaterial({ map: this.t, toneMapped: false }); m.onBeforeCompile = s => { s.uniforms.uOp = shared.uOp; s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float uOp;\nvoid main() {').replace('#include <opaque_fragment>', 'gl_FragColor = vec4( outgoingLight, max( uOp, .06 ) );'); }; m.customProgramCacheKey = () => 'schermo';
+    this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); parent?.add(this.mesh); this.dirty = false;
+  }
+  flush() { if (this.dirty) { this.dirty = false; this.t.needsUpdate = true; } }
+  clear(c = this.tema.bg) { const x = this.x; x.globalAlpha = 1; x.fillStyle = c; x.fillRect(0, 0, this.w, this.h); this.dirty = true; return this; }
+  rect(X, Y, W, H, r, fill, stroke, lw = 3) { const x = this.x; x.beginPath(); x.roundRect(X, Y, W, H, r); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = lw; x.stroke(); } this.dirty = true; return this; }
+  line(P, col, lw = 3) { const x = this.x; x.beginPath(); P.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.strokeStyle = col; x.lineWidth = lw; x.lineJoin = 'round'; x.stroke(); this.dirty = true; return this; }
+  circ(X, Y, r, fill, stroke, lw = 3) { const x = this.x; x.beginPath(); x.arc(X, Y, r, 0, 7); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = lw; x.stroke(); } this.dirty = true; return this; }
+  // una riga, senza a capo; al: -1 sinistra, 0 centro, 1 destra. Ritorna la larghezza
+  riga(s, X, Y, size, { col = this.tema.ink, acc = this.tema.acc, f = 't', w = 500, al = -1, max } = {}) { const x = this.x, L = tok(String(s)), font = (t, k) => `${t.b ? 750 : w} ${size * k * (t.v ? .62 : 1)}px ${t.m || f === 'm' ? FONT.m : FONT[f]}`; let W = 0, k = 1; const mis = k => L.reduce((a, t) => { x.font = font(t, k); return a + x.measureText(t.s || '').width; }, 0); W = mis(1); if (max && W > max) { k = max / W; W = mis(k); } let q = al < 0 ? X : al > 0 ? X - W : X - W / 2; x.textAlign = 'left'; for (const t of L) { if (t.nl) continue; x.font = font(t, k); x.fillStyle = t.b ? acc : col; x.fillText(t.s, q, Y + (t.v || 0) * size * k); q += x.measureText(t.s).width; } this.dirty = true; return W; }
+  // paragrafo con a capo; ritorna la quota dopo l'ultima riga
+  testo(s, X, Y, W, size, { col = this.tema.ink, acc = this.tema.acc, lh = 1.28, w = 480, al = -1 } = {}) {
+    const x = this.x, words = []; for (const t of tok(s)) { if (t.nl) { words.push({ nl: true }); continue; } for (const p of t.s.split(/(\s+)/)) if (p) words.push({ ...t, s: p, sp: /^\s+$/.test(p) }); } const font = t => `${t.b ? 750 : w} ${size * (t.v ? .62 : t.m ? .98 : 1)}px ${t.m ? FONT.m : FONT.t}`; let line = [], lw = 0, y = Y + size;
+    const out = () => { while (line.length && line.at(-1).sp) lw -= line.pop().W; let q = al < 0 ? X : X + (W - lw) / 2; for (const t of line) { x.font = font(t); x.fillStyle = t.b ? acc : col; x.fillText(t.s, q, y + (t.v || 0) * size); q += t.W; } line = []; lw = 0; y += size * lh; };
+    x.textAlign = 'left'; const groups = []; for (const t of words) { if (t.nl || t.sp) { groups.push([t]); continue; } x.font = font(t); t.W = x.measureText(t.s).width; const g = groups.at(-1); if (g && !g[0].sp && !g[0].nl) g.push(t); else groups.push([t]); }
+    for (const g of groups) { if (g[0].nl) { out(); continue; } if (g[0].sp) { if (line.length) { x.font = font(g[0]); g[0].W = x.measureText(' ').width; g[0].s = ' '; line.push(g[0]); lw += g[0].W; } continue; } const gw = g.reduce((a, t) => a + t.W, 0); if (lw + gw > W && line.length) out(); line.push(...g); lw += gw; } if (line.length) out(); this.dirty = true; return y - size;
+  }
+  // casella con un bit: 1 pieno e chiaro, 0 vuoto (si distingue anche senza colore)
+  bit(X, Y, s, v, { col = this.tema.acc, dim = this.tema.dim, f = .64, hot, lab, sub } = {}) { const on = v === 1 || v === '1'; this.rect(X, Y, s, s, s * .16, on ? col : 'rgba(255,255,255,.045)', hot || (on ? null : dim), hot ? 5 : 2.5); if (v !== null && v !== undefined && v !== '') this.riga(String(v), X + s / 2, Y + s * (.5 + f * .36), s * f, { f: 'm', w: 700, al: 0, col: on ? this.tema.bg : this.tema.ink }); if (lab !== undefined) this.riga(String(lab), X + s / 2, Y - s * .16, s * .30, { f: 'm', al: 0, col: this.tema.dim2, max: s * 1.05 }); if (sub !== undefined) this.riga(String(sub), X + s / 2, Y + s * 1.38, s * .30, { f: 'm', al: 0, col: this.tema.dim2, max: s * 1.05 }); return this; }
+  // riga di bit centrata; a = array (null = vuoto); gap ogni 4
+  bits(a, cx, Y, s, o = {}) { const g = s * .14, G = s * .34, n = a.length, W = n * s + (n - 1) * g + Math.floor((n - 1) / 4) * G; let X = o.al === -1 ? cx : cx - W / 2; const xs = []; a.forEach((v, i) => { if (i && (n - i) % 4 === 0) X += G; this.bit(X, Y, s, v, { ...o, lab: o.labs?.[i], sub: o.subs?.[i], hot: o.hots?.[i], col: o.cols?.[i] || o.col }); xs.push(X + s / 2); X += s + g; }); return { xs, W }; }
+  dispose() { this.t.dispose(); this.mesh.geometry.dispose(); this.mesh.material.dispose(); this.mesh.removeFromParent(); }
+}
+export const TEMI = {
+  core: { bg: '#071018', ink: '#e6f3fa', acc: '#56d8ff', acc2: '#ffb35c', dim: '#2c4a5a', dim2: '#7fa3b5', ok: '#74f0a7', no: '#ff7a6b' },
+  dune: { bg: '#17100a', ink: '#fbeedd', acc: '#ffb545', acc2: '#7fd6e8', dim: '#5a452e', dim2: '#bfa27c', ok: '#9be878', no: '#ff8163' },
+  forgia: { bg: '#170a06', ink: '#ffe9dc', acc: '#ff8a3c', acc2: '#8fd0ff', dim: '#5d3422', dim2: '#c08f76', ok: '#a5ea74', no: '#ff6a57' },
+  officina: { bg: '#0d1512', ink: '#f2f3ea', acc: '#ffc94d', acc2: '#8edbc0', dim: '#3d5048', dim2: '#9db0a5', ok: '#9be878', no: '#ff8068' },
+  labirinto: { bg: '#070c18', ink: '#eaf1ff', acc: '#5ec8ff', acc2: '#ffb766', dim: '#2f4266', dim2: '#8ea6cf', ok: '#7af0b4', no: '#ff7f86' },
+  citta: { bg: '#0b0818', ink: '#f3eeff', acc: '#e76bff', acc2: '#4fe3ff', dim: '#43356b', dim2: '#a698d0', ok: '#74f0a7', no: '#ff6f91' },
+  sandbox: { bg: '#0a1514', ink: '#ecfaf6', acc: '#5fe8c4', acc2: '#ffbe73', dim: '#2f5049', dim2: '#93b8ae', ok: '#8ff08f', no: '#ff8577' }
+};
