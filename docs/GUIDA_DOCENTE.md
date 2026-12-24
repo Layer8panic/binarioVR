@@ -47,6 +47,7 @@ Apri https://layer8panic.github.io/binarioVR/docente.html e vai su **Prepara una
 
 ## Risultati
 Lo studente scrive il suo nome all'inizio. Alla fine:
+
 - su schermo apre **Risultati** e ti mostra il QR, oppure ti manda il codice di 36 caratteri;
 - nel visore il QR è sulla parete destra del Core, dietro chi entra.
 
@@ -80,6 +81,7 @@ Il codice non è una firma. Ha un controllo contro gli errori di copiatura, ma c
 |---|---|
 | Il tasto "Entra in VR" non c'è | Il browser non ha WebXR: sul Quest usa il browser di Meta |
 | Il banco è troppo alto o basso | Tieni premuto il tasto Meta per ricentrare, oppure attiva *Gioco da seduto* |
+| Compare "Qui la grafica 3D è spenta" | In Chrome o Edge: Impostazioni → Sistema → attiva "Usa accelerazione grafica quando disponibile", poi riavvia il browser |
 | Va a scatti su un PC vecchio | Impostazioni → Grafica → leggera, poi ricarica |
 | Voglio cambiare voce, musica o modo di muovermi dal visore | Nel Core, accanto al banco di prova, c'è il pannello Opzioni |
 | Non si sente la voce | Tocca una volta la pagina: i browser fanno partire l'audio solo dopo un tocco |

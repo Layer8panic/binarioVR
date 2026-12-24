@@ -176,10 +176,12 @@
 </tbody>
 </table></div>
 <h3>1.6 Aiuti a gradini</h3>
-<p>Il tasto <strong>?</strong> ha tre gradini, uguali in tutte le macchine:
-1. <strong>Indizio</strong>: la regola, senza numeri, e i comandi giusti lampeggiano.
-2. <strong>Metodo</strong>: lo stesso ragionamento con i numeri di adesso.
-3. <strong>Te lo mostro</strong>: a ogni pressione la macchina fa da sola una mossa giusta.</p>
+<p>Il tasto <strong>?</strong> ha tre gradini, uguali in tutte le macchine:</p>
+<ol>
+<li><strong>Indizio</strong>: la regola, senza numeri, e i comandi giusti lampeggiano.</li>
+<li><strong>Metodo</strong>: lo stesso ragionamento con i numeri di adesso.</li>
+<li><strong>Te lo mostro</strong>: a ogni pressione la macchina fa da sola una mossa giusta.</li>
+</ol>
 <p>Chi usa il primo gradino può ancora prendere 2 stelle, chi arriva al terzo ne prende 1. Dopo due errori il tasto lampeggia. Dopo 75 secondi senza toccare niente Nibble ricorda che c'è. Si può spegnere nelle impostazioni.</p>
 <hr />
 <h2>2. Architettura didattica</h2>
@@ -743,27 +745,37 @@ Il QR apre il <strong>registro del docente</strong> (<code>docente.html</code>):
 <h3>5.5 Italiano e inglese</h3>
 <p>Ogni testo è una coppia <code>['italiano', 'english']</code> scritta accanto al codice che la usa: non può esistere una riga in una lingua sola, e la prova automatica lo controlla. Virgola o punto decimale seguono la lingua.</p>
 <h3>5.6 Controllo qualità</h3>
-<p><strong>Prove automatiche</strong>
-- ☑ <code>npm test</code>: matematica, confronto esaustivo su 8 bit
-- ☑ partita completa di tutte le macchine e di tutti i livelli, con il comando "prossima mossa"
-- ☑ 40 numeri di prova diversi per ogni livello: nessuno parte già risolto, nessun testo mancante, due lingue
-- ☑ codice dei risultati: andata, ritorno e rifiuto di un codice con una lettera sbagliata
-- ☑ caricamento di ogni mondo senza errori in console
-- ☑ visore emulato (IWER, l'emulatore WebXR di Meta, profilo Quest 3): ingresso in VR, tocco con la punta, raggio, teletrasporto con la levetta, mani nude che prendono un gettone e lo mettono nella sede</p>
+<p><strong>Prove automatiche</strong></p>
+<ul>
+<li>☑ <code>npm test</code>: matematica, confronto esaustivo su 8 bit</li>
+<li>☑ partita completa di tutte le macchine e di tutti i livelli, con il comando "prossima mossa"</li>
+<li>☑ 40 numeri di prova diversi per ogni livello: nessuno parte già risolto, nessun testo mancante, due lingue</li>
+<li>☑ codice dei risultati: andata, ritorno e rifiuto di un codice con una lettera sbagliata</li>
+<li>☑ caricamento di ogni mondo senza errori in console</li>
+<li>☑ visore emulato (IWER, l'emulatore WebXR di Meta, profilo Quest 3): ingresso in VR, tocco con la punta, raggio, teletrasporto con la levetta, mani nude che prendono un gettone e lo mettono nella sede</li>
+<li>☑ senza internet: scaricato tutto dal pulsante, spento il server, riaperti un mondo, una macchina, il registro</li>
+<li>☑ rete che cade mentre si cambia mondo: su schermo c'è <em>Riprova</em>, nel visore riparte da solo appena torna</li>
+<li>☑ PC con la grafica 3D spenta: al posto di una pagina nera c'è scritto che cosa fare</li>
+<li>☑ testi e schemi dentro la stele in italiano e in inglese, con le tre misure di carattere e tutti i messaggi</li>
+</ul>
 <p>Si rifanno con <code>npm test</code>, <code>npm run test:partita</code>, <code>npm run test:semi</code>, <code>npm run test:visore</code>.</p>
-<p><strong>Da fare sul visore</strong> (non si può provare senza averlo in mano)
-- ☐ 90 fotogrammi al secondo in ogni mondo, soprattutto Città e Forgia (Meta Quest Developer Hub o OVR Metrics Tool)
-- ☐ altezza del banco in piedi e da seduti
-- ☐ mani nude: tasti piccoli della mantissa (macchina 2.4) e tamburi
-- ☐ lancio delle sfere nel canestro
-- ☐ volume della voce rispetto a musica e ambiente
-- ☐ venti minuti di gioco senza fastidi</p>
-<p><strong>Pubblicazione</strong>
-1. <code>npm install &amp;&amp; npm run build</code> (scrive <code>app/</code> e <code>offline.json</code>)
-2. <code>npm test</code>
-3. commit su <code>main</code>: GitHub Pages pubblica da solo
-4. aprire il sito in una finestra anonima, controllare Hub, una macchina per atto, registro
-5. dal visore: aprire il link, "Scarica per giocare senza internet"</p>
+<p><strong>Da fare sul visore</strong> (non si può provare senza averlo in mano)</p>
+<ul>
+<li>☐ 90 fotogrammi al secondo in ogni mondo, soprattutto Città e Forgia (Meta Quest Developer Hub o OVR Metrics Tool)</li>
+<li>☐ altezza del banco in piedi e da seduti</li>
+<li>☐ mani nude: tasti piccoli della mantissa (macchina 2.4) e tamburi</li>
+<li>☐ lancio delle sfere nel canestro</li>
+<li>☐ volume della voce rispetto a musica e ambiente</li>
+<li>☐ venti minuti di gioco senza fastidi</li>
+</ul>
+<p><strong>Pubblicazione</strong></p>
+<ol>
+<li><code>npm install &amp;&amp; npm run build</code> (scrive <code>app/</code> e <code>offline.json</code>)</li>
+<li><code>npm test</code></li>
+<li>commit su <code>main</code>: GitHub Pages pubblica da solo</li>
+<li>aprire il sito in una finestra anonima, controllare Hub, una macchina per atto, registro</li>
+<li>dal visore: aprire il link, "Scarica per giocare senza internet"</li>
+</ol>
 <hr />
 <h2>6. Tutte le macchine</h2>
 <p>Tempi: il primo è di chi va spedito, il secondo di chi legge tutto e sbaglia un paio di volte. Per finire un livello la condizione è sempre la stessa, risposta esatta, quindi nella tabella c'è che cosa deve essere esatto.</p>

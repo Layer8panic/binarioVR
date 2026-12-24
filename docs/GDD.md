@@ -63,6 +63,7 @@ Premi: da 1 a 3 stelle per livello; il blocco della macchina si accende sull'eli
 
 ### 1.6 Aiuti a gradini
 Il tasto **?** ha tre gradini, uguali in tutte le macchine:
+
 1. **Indizio**: la regola, senza numeri, e i comandi giusti lampeggiano.
 2. **Metodo**: lo stesso ragionamento con i numeri di adesso.
 3. **Te lo mostro**: a ogni pressione la macchina fa da sola una mossa giusta.
@@ -291,16 +292,22 @@ Ogni testo è una coppia `['italiano', 'english']` scritta accanto al codice che
 
 ### 5.6 Controllo qualità
 **Prove automatiche**
+
 - [x] `npm test`: matematica, confronto esaustivo su 8 bit
 - [x] partita completa di tutte le macchine e di tutti i livelli, con il comando "prossima mossa"
 - [x] 40 numeri di prova diversi per ogni livello: nessuno parte già risolto, nessun testo mancante, due lingue
 - [x] codice dei risultati: andata, ritorno e rifiuto di un codice con una lettera sbagliata
 - [x] caricamento di ogni mondo senza errori in console
 - [x] visore emulato (IWER, l'emulatore WebXR di Meta, profilo Quest 3): ingresso in VR, tocco con la punta, raggio, teletrasporto con la levetta, mani nude che prendono un gettone e lo mettono nella sede
+- [x] senza internet: scaricato tutto dal pulsante, spento il server, riaperti un mondo, una macchina, il registro
+- [x] rete che cade mentre si cambia mondo: su schermo c'è *Riprova*, nel visore riparte da solo appena torna
+- [x] PC con la grafica 3D spenta: al posto di una pagina nera c'è scritto che cosa fare
+- [x] testi e schemi dentro la stele in italiano e in inglese, con le tre misure di carattere e tutti i messaggi
 
 Si rifanno con `npm test`, `npm run test:partita`, `npm run test:semi`, `npm run test:visore`.
 
 **Da fare sul visore** (non si può provare senza averlo in mano)
+
 - [ ] 90 fotogrammi al secondo in ogni mondo, soprattutto Città e Forgia (Meta Quest Developer Hub o OVR Metrics Tool)
 - [ ] altezza del banco in piedi e da seduti
 - [ ] mani nude: tasti piccoli della mantissa (macchina 2.4) e tamburi
@@ -309,6 +316,7 @@ Si rifanno con `npm test`, `npm run test:partita`, `npm run test:semi`, `npm run
 - [ ] venti minuti di gioco senza fastidi
 
 **Pubblicazione**
+
 1. `npm install && npm run build` (scrive `app/` e `offline.json`)
 2. `npm test`
 3. commit su `main`: GitHub Pages pubblica da solo
