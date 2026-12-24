@@ -16,6 +16,32 @@ export class Fx {
   acqua(geo, sky, { c = '#1c5a66', a = .82, onde = 1, scala = 1, flusso = [0, .25], k = 1, prof = .5 } = {}) { const m = new THREE.ShaderMaterial({ transparent: a < 1, uniforms: { t: shared.uTime, map: { value: sky }, c: { value: new THREE.Color(c) }, a: { value: a }, w: { value: onde }, s: { value: scala }, f: { value: new THREE.Vector2(...flusso) }, k: { value: k }, sun: { value: new THREE.Vector3(0, 1, 0) }, uOp: shared.uOp }, vertexShader: 'varying vec3 P; varying vec2 u; void main(){ vec4 w = modelMatrix * vec4( position, 1. ); P = w.xyz; u = uv; gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: `varying vec3 P; varying vec2 u; uniform sampler2D map; uniform float t, a, w, s, k, uOp; uniform vec3 c, sun; uniform vec2 f;
       vec2 h( vec2 p ){ return vec2( sin( p.x * 1.7 + p.y * .8 + t * 1.1 ) + .6 * sin( p.x * 3.9 - p.y * 2.7 - t * 1.7 ) + .35 * sin( p.x * 8.3 + p.y * 7.1 + t * 2.9 ), cos( p.y * 1.9 - p.x * .6 + t * .9 ) + .6 * cos( p.y * 4.3 + p.x * 2.1 - t * 1.5 ) + .35 * cos( p.y * 9.1 - p.x * 6.3 + t * 3.1 ) ); }
       void main(){ vec2 q = P.xz * s + f * t; float d = distance( P, cameraPosition ); vec2 n2 = h( q ) * .035 * w / ( 1. + d * .035 ); vec3 n = normalize( vec3( n2.x, 1., n2.y ) ), v = normalize( cameraPosition - P ), r = reflect( -v, n ); r.y = abs( r.y ) + .002; vec2 e = vec2( atan( r.z, r.x ) * .15915494 + .5, asin( clamp( r.y, -1., 1. ) ) * .31830989 + .5 ); vec3 sk = texture2D( map, vec2( e.x, ( e.y - .4375 ) / .5625 ), 1.5 ).rgb; float fr = .04 + .96 * pow( 1. - max( dot( v, n ), 0. ), 5. ); vec3 o = mix( c, sk * k, clamp( fr + .12, 0., 1. ) ); o += pow( max( dot( r, sun ), 0. ), 320. ) * 1.5; gl_FragColor = vec4( o, a < 1. ? mix( a, 1., fr ) : max( uOp, 0. ) ); }` }); m.toneMapped = false; const o = new THREE.Mesh(geo, m); o.renderOrder = a < 1 ? 65 : 1; return this.aggiungi(o); }
-  async lava(mesh) { const T_ = await tex('assets/tex/lava.ktx2', { srgb: true }); mesh.material.dispose(); mesh.material = new THREE.ShaderMaterial({ uniforms: { t: shared.uTime, map: { value: T_ }, uOp: shared.uOp }, vertexShader: 'varying vec3 P; varying vec3 N; void main(){ vec4 w = modelMatrix * vec4( position, 1. ); P = w.xyz; N = normal; gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: 'varying vec3 P; varying vec3 N; uniform sampler2D map; uniform float t, uOp; void main(){ float v = step( abs( N.y ), .5 ); vec2 p = v > .5 ? vec2( atan( P.x, P.z ) * 3.2, P.y * .26 + t * .16 ) : P.xz * .15 + vec2( t * .006, t * .004 ); vec3 a = texture2D( map, p ).rgb, b = texture2D( map, p * 1.7 + vec2( -t * .009, t * .013 + v * t * .1 ) ).rgb; float h = dot( a + b, vec3( .33 ) ); vec3 c = ( a * .8 + b * .7 ) * ( .8 + .35 * sin( t * .5 + P.x * .4 + P.z * .3 ) ); c = pow( c, vec3( 1.25 ) ) * 1.9 + vec3( .9, .22, .02 ) * smoothstep( .6, 1.3, h ); gl_FragColor = vec4( c, max( uOp, .35 * h ) ); #include <tonemapping_fragment>\n #include <colorspace_fragment>\n }' }); }
+  // lava vera: crosta scura alla deriva sopra il calore, colate che scendono dalla roccia (F = angolo, cima, mezza larghezza), braci
+  async lava(mesh, { brace = false } = {}) {
+    const T_ = await tex('assets/tex/lava.ktx2', { srgb: true }); mesh.material.dispose(); mesh.material = new THREE.ShaderMaterial({ uniforms: { t: shared.uTime, map: { value: T_ }, uOp: shared.uOp },
+      vertexShader: 'varying vec3 P; varying vec3 N; void main(){ vec4 w = modelMatrix * vec4( position, 1. ); P = w.xyz; N = normal; gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: `varying vec3 P; varying vec3 N; uniform sampler2D map; uniform float t, uOp;
+float calore( vec3 a, vec3 b ) { return a.r * .62 + a.g * .9 + b.r * .42 + b.g * .6; }
+void main() {
+  float h;
+  ${brace ? `vec2 p = vec2( P.x + P.y * .7, P.z - P.y * .9 ); h = calore( texture2D( map, p * 1.7 ).rgb, texture2D( map, p * 4.1 + .3 ).rgb );
+  h = ( h - .55 ) * 1.35 + .62 + .16 * sin( t * 1.7 + P.x * 9. + P.z * 7. ) + .10 * sin( t * 4.3 + P.x * 23. );` : `
+  vec2 giu = P.xz * .13 + vec2( t * .006, t * .004 );
+  if ( abs( N.y ) > .5 ) {
+    h = calore( texture2D( map, giu ).rgb * ( .55 + .9 * texture2D( map, P.zx * .034 - t * .0016 ).r ), texture2D( map, giu * 1.9 + vec2( -t * .009, t * .007 ) ).rgb );
+    vec3 q = vec3( distance( P.xz, vec2( -.74, -10.6 ) ), distance( P.xz, vec2( -10.45, 1.85 ) ), distance( P.xz, vec2( 9.37, 4.98 ) ) ); h += .55 * exp( -min( q.x, min( q.y, q.z ) ) * 1.1 );
+  } else {
+    float A = atan( P.x, -P.z ); vec3 F = abs( A + .0698 ) < .4 ? vec3( -.0698, 8.2, .65 ) : A < 0. ? vec3( -1.7453, 6.2, .40 ) : vec3( 2.0595, 7.2, .50 );
+    float k = ( P.y + 1.3 ) / ( F.y + 1.3 ), x = ( A - F.x ) * 10.9 / F.z, n = texture2D( map, vec2( P.y * .13 + F.x, x * .11 ) ).r, bordo = ( 1.06 - .36 * k ) * ( 1. - .97 * smoothstep( .55, .98, k + ( n - .35 ) * .30 ) ) - abs( x ) - .16 * n;
+    if ( bordo < 0. ) discard; vec2 p = vec2( P.y * .085 + t * .055, x * F.z * .30 + F.x );
+    h = calore( texture2D( map, p ).rgb, texture2D( map, p * 1.9 + vec2( t * .045, .37 ) ).rgb ) * ( .30 + .82 * smoothstep( 0., .42, bordo ) ) + .22 * smoothstep( .15, .8, bordo );
+  }
+  h *= .93 + .07 * sin( t * .7 + P.x * .5 + P.z * .35 );`}
+  vec3 c = mix( vec3( .016, .006, .004 ), vec3( .85, .075, .008 ), smoothstep( .14, .60, h ) ); c = mix( c, vec3( 2.7, .62, .045 ), smoothstep( .52, 1.02, h ) ); c = mix( c, vec3( 5.6, 2.5, .38 ), smoothstep( 1.0, ${brace ? '2.1' : '1.65'}, h ) );
+  gl_FragColor = vec4( c, max( uOp, .30 * smoothstep( .5, 1.4, h ) ) );
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}` });
+  }
   dispose() { this.stop(); this.pt.removeFromParent(); this.g.dispose(); this.mat.dispose(); for (const o of this.ex) { o.removeFromParent(); o.geometry?.dispose(); o.material?.dispose(); } }
 }

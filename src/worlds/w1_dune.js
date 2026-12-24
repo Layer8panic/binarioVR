@@ -78,5 +78,5 @@ const biblioteca = {
 export default {
   corpo: 'calcare', macchine: [chiusa, forno, clessidra, biblioteca], env: 1, espo: 1.28, sole: 1.15, titolo: ['Le Dune delle Potenze', 'The Dunes of Powers'], sotto: ['Atto 1: contare in base 2', 'Act 1: counting in base 2'],
   voce: ['Benvenuto nelle Dune delle Potenze. Quattro macchine sono ferme: comincia da quella con la freccia.', 'Welcome to the Dunes of Powers. Four machines have stopped: start from the one with the arrow.'],
-  dopo(m) { m.fx.aria({ n: 260, box: [18, 4, 18], c: '#ffe2ae', size: 1.1, vel: [.25, .02, .1], a: .45 }); }
+  async dopo(m) { const f = []; m.w.group.traverse(o => { if (o.name === 'fuoco') f.push(o); }); await Promise.all(f.map(o => m.fx.lava(o, { brace: true }))); m.fx.aria({ n: 260, box: [18, 4, 18], c: '#ffe2ae', size: 1.1, vel: [.25, .02, .1], a: .45 }); }
 };

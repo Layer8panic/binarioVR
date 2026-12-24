@@ -45,7 +45,10 @@ for w, (f, az, E, wb, sat, bgk, loc) in S.items():
         , [cv2.IMWRITE_PNG_COMPRESSION, 1]); cv2.imwrite(f'{WORK}/{w}.jpg', cv2.resize(o, (1600, 800), interpolation=cv2.INTER_AREA)[..., ::-1]); del a
     print(w, 'E', round(Eh, 4), 'guadagno', round(g, 4), info[w], flush=True)
     j = f'{WORK}/cieli.json'; d = json.load(open(j)) if os.path.exists(j) else {}; d.update(info); json.dump(d, open(j, 'w'), indent=1)
+def cielo_hub():                              # l'Hub usa lo stesso cielo del labirinto a meta' misura: si vede solo attraverso la cupola
+    q = cv2.resize(cv2.imread(f'{WORK}/labirinto_8k.png'), (4096, 1152), interpolation=cv2.INTER_AREA).astype(np.float32); b = cv2.GaussianBlur(q, (0, 0), 1.6); cv2.imwrite(f'{WORK}/core_8k.png', np.clip(b + (q - b) * 1.35 + .5, 0, 255).astype(np.uint8))
 if '--ktx' in sys.argv or os.environ.get('KTX'):
+    if not ONLY or 'labirinto' in ONLY: cielo_hub(); S['core'] = None; ONLY and ONLY.add('core')
     for w in S:
         if ONLY and w not in ONLY: continue
-        subprocess.run(['toktx', '--t2', '--genmipmap', '--threads', '2', '--assign_oetf', 'srgb', '--assign_primaries', 'bt709', '--encode', 'uastc', '--uastc_quality', '1', '--uastc_rdo_l', '1.4', '--uastc_rdo_d', '16384', '--zcmp', '19', f'{OUT}/{w}.ktx2', f'{WORK}/{w}_8k.png'], check=True); print(w, os.path.getsize(f'{OUT}/{w}.ktx2') / 1e6, 'MB', flush=True)
+        subprocess.run(['toktx', '--t2', '--genmipmap', '--threads', '2', '--assign_oetf', 'srgb', '--assign_primaries', 'bt709', '--encode', 'uastc', '--uastc_quality', '1', '--uastc_rdo_l', '1.2', '--uastc_rdo_d', '4096', '--zcmp', '19', f'{OUT}/{w}.ktx2', f'{WORK}/{w}_8k.png'], check=True); print(w, os.path.getsize(f'{OUT}/{w}.ktx2') / 1e6, 'MB', flush=True)

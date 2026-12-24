@@ -103,5 +103,5 @@ const corto = v => { const a = Math.abs(v); return sg(vir(a === 0 ? '0' : a < .0
 export default {
   corpo: 'lastre', corpoOpz: { metal: 1 }, macchine: [incudine, campana, maschere, prisma], env: 1.1, espo: 1.55, sole: 0, titolo: ['La Forgia del Complemento', 'The Forge of Complement'], sotto: ['Atto 2: numeri negativi e virgola mobile', 'Act 2: negative numbers and floating point'],
   voce: ['La Forgia lavora i numeri negativi. Fai attenzione al bit più a sinistra: qui pesa davvero.', 'The Forge works negative numbers. Watch the leftmost bit: here it carries real weight.'],
-  dopo(m) { m.w.group.traverse(o => { if (o.isMesh && o.material.name === 'lava') m.fx.lava(o); }); m.fx.aria({ n: 240, box: [18, 7, 18], c: '#ff7a2a', size: 1.5, vel: [.06, .42, .03], a: 1 }); }, ogni(m, dt) { const c = m.st[3].cri; if (c) c.rotation.y += dt * .5; }
+  async dopo(m) { const colate = []; m.w.group.traverse(o => { if (o.name === 'lava' || o.name === 'fuoco') colate.push(o); if (o.name === 'luce') o.material.color.setRGB(1.35, .30, .03); if (o.name === 'occhi') o.material.color.setRGB(2.4, .75, .07); }); await Promise.all(colate.map(o => m.fx.lava(o, { brace: o.name === 'fuoco' }))); m.fx.aria({ n: 240, box: [18, 7, 18], c: '#ff7a2a', size: 1.5, vel: [.06, .42, .03], a: 1 }); }, ogni(m, dt) { const c = m.st[3].cri; if (c) c.rotation.y += dt * .5; }
 };
