@@ -58,7 +58,7 @@ Come leggere le stelle: 3 vuol dire da solo, 2 con un aiuto o qualche errore, 1 
 Il codice non è una firma. Ha un controllo contro gli errori di copiatura, ma chi vuole può rifare la prova più volte. Per un voto conviene averli davanti.
 
 ## Domande da fare in classe
-- **1.1** Quanti obelischi servono per arrivare a 1000? *(10)*
+- **1.1** Quanti piloni servono per arrivare a 1000? *(10)*
 - **1.3** Perché in tanti linguaggi 0,1 + 0,2 non fa 0,3?
 - **1.4** Se leggo con l'endian sbagliato mi accorgo dell'errore?
 - **2.1** Perché con 8 bit c'è −128 ma non +128?

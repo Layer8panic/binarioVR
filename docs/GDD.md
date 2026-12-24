@@ -24,7 +24,7 @@ Il **Bitfall** ha rotto la memoria del mondo in cinque parti. Chi gioca entra ne
 | Mondo | Atto | Macchine | Com'è fatto |
 |---|---|---|---|
 | Il Core di Silicio | Hub | Banco di prova, bacheca dei bug, risultati | Cupola con occhio aperto sulle stelle, torre di wafer, sei porte da cui si vede davvero il mondo dall'altra parte |
-| Le Dune delle Potenze | 1 | 4 | Tempio di arenaria tra le dune, obelischi, acqua che torna |
+| Le Dune delle Potenze | 1 | 4 | Tempio di arenaria tra le dune, piloni, acqua che torna |
 | La Forgia del Complemento | 2 | 4 | Caverna di basalto con lava, maglio, maschere di bronzo |
 | L'Officina Aritmetica | 3 | 4 | Capannone di mattoni, carroponte, viadotto con il treno dei riporti |
 | Il Labirinto delle Porte | 4 | 4 | Marmo e ottone sotto la Via Lattea |
@@ -331,7 +331,7 @@ Tempi: il primo è di chi va spedito, il secondo di chi legge tutto e sbaglia un
 
 | N. | Macchina | Meccanica | Livello 1 | Livello 2 | Livello 3 | Giusto quando | Min |
 |---|---|---|---|---|---|---|---|
-| 1.1 | La Chiusa | accendi obelischi, tamburi | numero a 4 bit | byte → decimale | decimale → byte | la somma dei pesi è il numero | 2-4 |
+| 1.1 | La Chiusa | accendi i piloni, tamburi | numero a 4 bit | byte → decimale | decimale → byte | la somma dei pesi è il numero | 2-4 |
 | 1.2 | Il Forno Esadecimale | piastrelle nel forno, tamburi | nibble → cifra | byte → 2 cifre | esadecimale → ottale | stesse cifre | 2-5 |
 | 1.3 | La Clessidra delle Frazioni | pesi dopo la virgola | 4 bit frazionari | Q4.4 | 0,1 e simili | valore esatto, o errore minimo al livello 3 | 3-5 |
 | 1.4 | La Biblioteca della Memoria | gettoni sugli scaffali | big endian, 2 byte | little endian, 4 byte | lettura da memoria | ordine dei byte | 2-4 |
