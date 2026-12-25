@@ -299,6 +299,7 @@ Ogni testo è una coppia `['italiano', 'english']` scritta accanto al codice che
 - [x] codice dei risultati: andata, ritorno e rifiuto di un codice con una lettera sbagliata
 - [x] caricamento di ogni mondo senza errori in console
 - [x] visore emulato (IWER, l'emulatore WebXR di Meta, profilo Quest 3): ingresso in VR, tocco con la punta, raggio, teletrasporto con la levetta, mani nude che prendono un gettone e lo mettono nella sede
+- [x] schermo del visore separato dalla pagina, come sul Quest: tutti e due gli occhi vedono la scena, anche dopo un cambio di mondo
 - [x] senza internet: scaricato tutto dal pulsante, spento il server, riaperti un mondo, una macchina, il registro
 - [x] rete che cade mentre si cambia mondo: su schermo c'è *Riprova*, nel visore riparte da solo appena torna
 - [x] PC con la grafica 3D spenta: al posto di una pagina nera c'è scritto che cosa fare

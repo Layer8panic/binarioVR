@@ -1,5 +1,5 @@
 {
   "name": "bitfall-binariovr", "version": "1.0.0", "private": true, "type": "module", "license": "MIT",
-  "scripts": { "build": "node tools/build.mjs", "test": "node test/bits.test.mjs", "test:partita": "node tools/build.mjs --dev _t/app.dev.js && node test/partita.mjs", "test:semi": "node tools/build.mjs --dev _t/app.dev.js && node test/semi.mjs", "test:visore": "node tools/build.mjs --dev _t/app.dev.js && node test/visore.mjs", "start": "python3 -m http.server 8000" },
+  "scripts": { "build": "node tools/build.mjs", "test": "node test/bits.test.mjs", "test:partita": "node tools/build.mjs --dev _t/app.dev.js && node test/partita.mjs", "test:semi": "node tools/build.mjs --dev _t/app.dev.js && node test/semi.mjs", "test:visore": "node tools/build.mjs --dev _t/app.dev.js && node test/visore.mjs && node test/schermo.mjs", "start": "python3 -m http.server 8000" },
   "devDependencies": { "iwer": "^2.10.0", "playwright-core": "^1.50.0", "esbuild": "^0.28.2", "three": "0.188.0", "qrcode-generator": "^2.0.4", "meshoptimizer": "^1.3.0" }
 }
